@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Qualificação de Prospects - Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Work+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-light: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background: #1e293b;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .checkbox-points {
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            color: var(--primary);
+            background: rgba(37, 99, 235, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            border: 2px solid var(--border);
+        }
+
+        .score-display {
+            font-size: 5rem;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            margin: 1rem 0;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin: 1rem 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-qualificado {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-medio {
+            background: var(--warning);
+            color: white;
+        }
+
+        .status-nao-qualificado {
+            background: var(--danger);
+            color: white;
+        }
+
+        .recommendation {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .recommendation h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .recommendation ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendation li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .recommendation li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            flex: 1;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-dark);
+            color: var(--text-light);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            flex: none;
+        }
+
+        .prospects-list {
+            margin-top: 2rem;
+        }
+
+        .prospect-item {
+            background: var(--bg-dark);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .prospect-info h4 {
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+        }
+
+        .prospect-details {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .prospect-score {
+            text-align: center;
+        }
+
+        .prospect-score-number {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            color: var(--primary);
+        }
+
+        .prospect-score-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .prospect-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-dark);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        .category-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        /* Estatísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-dark);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Filtros */
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-box {
+            grid-column: 1 / -1;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: auto;
+        }
+
+        .modal-close:hover {
+            color: var(--text-light);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-qualificado {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .tag-medio {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .tag-nao-qualificado {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Sistema de Qualificação de Prospects Pro</h1>
+            <p class="subtitle">Analise, qualifique e gerencie seus prospects de forma estratégica</p>
+        </header>
+
+        <!-- Estatísticas -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-number" id="statTotal">0</div>
+                <div class="stat-label">Total Prospects</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: var(--success)" id="statQualificados">0</div>
+                <div class="stat-label">✅ Qualificados</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: var(--warning)" id="statMedio">0</div>
+                <div class="stat-label">⚠️ Médio</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: var(--danger)" id="statNaoQualificados">0</div>
+                <div class="stat-label">❌ Não Qualificados</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Formulário de Dados Básicos -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <div class="card-icon">📋</div>
+                        <h2 class="card-title">Dados do Prospect</h2>
+                    </div>
+                </div>
+                
+                <input type="hidden" id="editingId">
+                
+                <div class="form-group">
+                    <label for="nomeEmpresa">Nome da Empresa *</label>
+                    <input type="text" id="nomeEmpresa" placeholder="Ex: Padaria Pão Quente">
+                </div>
+
+                <div class="form-group">
+                    <label for="segmento">Segmento</label>
+                    <select id="segmento">
+                        <option value="">Selecione...</option>
+                        <option value="Varejo">Varejo</option>
+                        <option value="Saúde">Saúde (Clínicas/Consultórios)</option>
+                        <option value="Serviços">Serviços Profissionais</option>
+                        <option value="Alimentação">Alimentação (Restaurantes/Cafés)</option>
+                        <option value="Escritório">Escritórios</option>
+                        <option value="Academia">Academia/Fitness</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="endereco">Endereço</label>
+                    <input type="text" id="endereco" placeholder="Rua X, 123 - Bairro">
+                </div>
+
+                <div class="form-group">
+                    <label for="contato">Telefone/Contato</label>
+                    <input type="tel" id="contato" placeholder="(11) 99999-9999">
+                </div>
+
+                <div class="form-group">
+                    <label for="decisor">Nome do Decisor</label>
+                    <input type="text" id="decisor" placeholder="Ex: João Silva">
+                </div>
+
+                <div class="form-group">
+                    <label for="observacoes">Observações/Problema Identificado</label>
+                    <textarea id="observacoes" placeholder="Ex: CFTV com 3 câmeras queimadas, cabos desorganizados..."></textarea>
+                </div>
+            </div>
+
+            <!-- Resultado da Qualificação -->
+            <div class="card result-card fade-in">
+                <div class="card-header" style="justify-content: center; border: none;">
+                    <h2 class="card-title">Resultado da Análise</h2>
+                </div>
+                
+                <div class="score-display" id="scoreDisplay">0</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="status-badge status-nao-qualificado" id="statusBadge">
+                    NÃO QUALIFICADO
+                </div>
+
+                <div class="recommendation" id="recommendation">
+                    <h3>📊 Recomendação</h3>
+                    <p id="recommendationText">Preencha os dados e selecione os critérios para ver a análise.</p>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="limparFormulario()">Limpar</button>
+                    <button class="btn-success" onclick="salvarProspect()" id="btnSalvar" disabled>
+                        <span id="btnSalvarText">Salvar Prospect</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Critérios de Qualificação -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-header-left">
+                    <div class="card-icon">✓</div>
+                    <h2 class="card-title">Critérios de Qualificação</h2>
+                </div>
+            </div>
+
+            <div class="category-title">🔧 NECESSIDADE (Maior Peso)</div>
+            <div class="checkbox-group" id="necessidade">
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="20" data-criterio="servidor">
+                    <span class="checkbox-label">Tem servidor/rack próprio</span>
+                    <span class="checkbox-points">+20</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="15" data-criterio="cftv">
+                    <span class="checkbox-label">Tem CFTV (5+ câmeras)</span>
+                    <span class="checkbox-points">+15</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="25" data-criterio="problemas">
+                    <span class="checkbox-label">Reclama de problemas de rede (visto em avaliações/redes sociais)</span>
+                    <span class="checkbox-points">+25</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="15" data-criterio="desorganizada">
+                    <span class="checkbox-label">Infraestrutura visível desorganizada</span>
+                    <span class="checkbox-points">+15</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="20" data-criterio="expansao">
+                    <span class="checkbox-label">Está expandindo/reformando</span>
+                    <span class="checkbox-points">+20</span>
+                </label>
+            </div>
+
+            <div class="category-title" style="margin-top: 2rem;">💰 CAPACIDADE DE PAGAR</div>
+            <div class="checkbox-group" id="capacidade">
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="10" data-criterio="estabelecido">
+                    <span class="checkbox-label">Negócio estabelecido (3+ anos)</span>
+                    <span class="checkbox-points">+10</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="10" data-criterio="imovel">
+                    <span class="checkbox-label">Imóvel próprio/bem localizado</span>
+                    <span class="checkbox-points">+10</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="10" data-criterio="movimento">
+                    <span class="checkbox-label">Movimento comercial visível</span>
+                    <span class="checkbox-points">+10</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="5" data-criterio="site">
+                    <span class="checkbox-label">Site profissional/presença digital</span>
+                    <span class="checkbox-points">+5</span>
+                </label>
+            </div>
+
+            <div class="category-title" style="margin-top: 2rem;">📞 ACESSIBILIDADE</div>
+            <div class="checkbox-group" id="acessibilidade">
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="15" data-criterio="decisor-identificado">
+                    <span class="checkbox-label">Decisor identificado (dono/gerente)</span>
+                    <span class="checkbox-points">+15</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="10" data-criterio="contato-direto">
+                    <span class="checkbox-label">Contato direto disponível</span>
+                    <span class="checkbox-points">+10</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="5" data-criterio="redes-sociais">
+                    <span class="checkbox-label">Ativo nas redes sociais</span>
+                    <span class="checkbox-points">+5</span>
+                </label>
+            </div>
+
+            <div class="category-title" style="margin-top: 2rem;">⏰ TIMING</div>
+            <div class="checkbox-group" id="timing">
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="20" data-criterio="problema-recente">
+                    <span class="checkbox-label">Problema recente mencionado publicamente</span>
+                    <span class="checkbox-points">+20</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="15" data-criterio="mudanca">
+                    <span class="checkbox-label">Mudança de endereço/expansão</span>
+                    <span class="checkbox-points">+15</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" data-points="10" data-criterio="novo">
+                    <span class="checkbox-label">Novo no mercado (precisa estruturar)</span>
+                    <span class="checkbox-points">+10</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Lista de Prospects Salvos -->
+        <div class="card prospects-list">
+            <div class="card-header">
+                <div class="card-header-left">
+                    <div class="card-icon">📁</div>
+                    <h2 class="card-title">Prospects Salvos</h2>
+                </div>
+                <div>
+                    <button class="btn-primary btn-small" onclick="exportarCSV()">📊 Exportar CSV</button>
+                    <button class="btn-secondary btn-small" onclick="limparTodosProspects()" style="margin-left: 0.5rem;">🗑️ Limpar Tudo</button>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="filters">
+                <div class="form-group search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Buscar por nome, segmento, endereço..." onkeyup="filtrarProspects()">
+                </div>
+                <div class="form-group">
+                    <select id="filterStatus" onchange="filtrarProspects()">
+                        <option value="">Todos os Status</option>
+                        <option value="qualificado">✅ Qualificados</option>
+                        <option value="medio">⚠️ Médio</option>
+                        <option value="nao-qualificado">❌ Não Qualificados</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <select id="filterSegmento" onchange="filtrarProspects()">
+                        <option value="">Todos os Segmentos</option>
+                        <option value="Varejo">Varejo</option>
+                        <option value="Saúde">Saúde</option>
+                        <option value="Serviços">Serviços</option>
+                        <option value="Alimentação">Alimentação</option>
+                        <option value="Escritório">Escritórios</option>
+                        <option value="Academia">Academia</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <select id="sortBy" onchange="filtrarProspects()">
+                        <option value="data-desc">Mais Recentes</option>
+                        <option value="data-asc">Mais Antigos</option>
+                        <option value="pontuacao-desc">Maior Pontuação</option>
+                        <option value="pontuacao-asc">Menor Pontuação</option>
+                        <option value="nome-asc">Nome (A-Z)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="prospectsList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p>Nenhum prospect salvo ainda. Comece avaliando um prospect acima!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📊 Detalhes do Prospect</h2>
+                <button class="modal-close" onclick="fecharModal()">✕</button>
+            </div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let todosProspects = [];
+        
+        // Calcular pontuação em tempo real
+        function calcularPontuacao() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            let totalPoints = 0;
+            
+            checkboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    totalPoints += parseInt(checkbox.dataset.points);
+                }
+            });
+            
+            atualizarResultado(totalPoints);
+            return totalPoints;
+        }
+
+        function atualizarResultado(points) {
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const statusBadge = document.getElementById('statusBadge');
+            const recommendationText = document.getElementById('recommendationText');
+            const progressFill = document.getElementById('progressFill');
+            const btnSalvar = document.getElementById('btnSalvar');
+            
+            scoreDisplay.textContent = points;
+            
+            const percentage = Math.min((points / 100) * 100, 100);
+            progressFill.style.width = percentage + '%';
+            
+            let status, recommendation, statusClass;
+            
+            if (points >= 50) {
+                status = '✅ QUALIFICADO - ENVIAR KIT';
+                statusClass = 'status-qualificado';
+                recommendation = `
+                    <h3>✅ Prospect Qualificado!</h3>
+                    <ul>
+                        <li><strong>ENVIAR O KIT PRÉ-CALL</strong> imediatamente</li>
+                        <li>Aguardar 2-3 dias úteis após envio</li>
+                        <li>Fazer follow-up por telefone mencionando o kit</li>
+                        <li>Agendar reunião presencial se possível</li>
+                        <li>Preparar proposta personalizada baseada nas necessidades identificadas</li>
+                    </ul>
+                `;
+                btnSalvar.disabled = false;
+            } else if (points >= 30) {
+                status = '⚠️ MÉDIO - ABORDAGEM SIMPLES';
+                statusClass = 'status-medio';
+                recommendation = `
+                    <h3>⚠️ Prospect com Potencial Médio</h3>
+                    <ul>
+                        <li><strong>NÃO enviar kit ainda</strong> - ROI pode não justificar</li>
+                        <li>Fazer contato inicial por telefone/email</li>
+                        <li>Qualificar melhor: descobrir mais sobre necessidades e orçamento</li>
+                        <li>Se demonstrar interesse real, considerar abordagem premium</li>
+                        <li>Manter no pipeline para acompanhamento em 3-6 meses</li>
+                    </ul>
+                `;
+                btnSalvar.disabled = false;
+            } else {
+                status = '❌ NÃO QUALIFICADO';
+                statusClass = 'status-nao-qualificado';
+                recommendation = `
+                    <h3>❌ Prospect Não Qualificado</h3>
+                    <ul>
+                        <li><strong>NÃO investir recursos</strong> neste momento</li>
+                        <li>Falta evidência de necessidade clara ou capacidade de pagar</li>
+                        <li>Pode não ser o decisor ou empresa não está pronta</li>
+                        <li>Considerar maturar relacionamento através de conteúdo/networking</li>
+                        <li>Reavaliar daqui a 6-12 meses se houver mudanças</li>
+                    </ul>
+                `;
+                btnSalvar.disabled = true;
+            }
+            
+            statusBadge.textContent = status;
+            statusBadge.className = 'status-badge ' + statusClass;
+            recommendationText.innerHTML = recommendation;
+        }
+
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', calcularPontuacao);
+        });
+
+        function salvarProspect() {
+            const nomeEmpresa = document.getElementById('nomeEmpresa').value;
+            const editingId = document.getElementById('editingId').value;
+            
+            if (!nomeEmpresa) {
+                alert('Por favor, preencha o nome da empresa!');
+                return;
+            }
+            
+            const prospect = {
+                id: editingId ? parseInt(editingId) : Date.now(),
+                nomeEmpresa: nomeEmpresa,
+                segmento: document.getElementById('segmento').value,
+                endereco: document.getElementById('endereco').value,
+                contato: document.getElementById('contato').value,
+                decisor: document.getElementById('decisor').value,
+                observacoes: document.getElementById('observacoes').value,
+                pontuacao: calcularPontuacao(),
+                criterios: [],
+                criteriosIds: [],
+                dataCriacao: editingId ? todosProspects.find(p => p.id === parseInt(editingId)).dataCriacao : new Date().toISOString(),
+                dataModificacao: new Date().toISOString()
+            };
+            
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(checkbox => {
+                prospect.criterios.push({
+                    label: checkbox.parentElement.querySelector('.checkbox-label').textContent,
+                    points: parseInt(checkbox.dataset.points)
+                });
+                prospect.criteriosIds.push(checkbox.dataset.criterio);
+            });
+            
+            let prospects = JSON.parse(localStorage.getItem('prospects') || '[]');
+            
+            if (editingId) {
+                const index = prospects.findIndex(p => p.id === parseInt(editingId));
+                if (index !== -1) {
+                    prospects[index] = prospect;
+                }
+            } else {
+                prospects.unshift(prospect);
+            }
+            
+            localStorage.setItem('prospects', JSON.stringify(prospects));
+            
+            carregarProspects();
+            limparFormulario();
+            
+            alert(editingId ? '✅ Prospect atualizado com sucesso!' : '✅ Prospect salvo com sucesso!');
+        }
+
+        function limparFormulario() {
+            document.getElementById('editingId').value = '';
+            document.getElementById('nomeEmpresa').value = '';
+            document.getElementById('segmento').value = '';
+            document.getElementById('endereco').value = '';
+            document.getElementById('contato').value = '';
+            document.getElementById('decisor').value = '';
+            document.getElementById('observacoes').value = '';
+            document.getElementById('btnSalvarText').textContent = 'Salvar Prospect';
+            
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            calcularPontuacao();
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function carregarProspects() {
+            todosProspects = JSON.parse(localStorage.getItem('prospects') || '[]');
+            atualizarEstatisticas();
+            filtrarProspects();
+        }
+
+        function atualizarEstatisticas() {
+            const statTotal = document.getElementById('statTotal');
+            const statQualificados = document.getElementById('statQualificados');
+            const statMedio = document.getElementById('statMedio');
+            const statNaoQualificados = document.getElementById('statNaoQualificados');
+            
+            const total = todosProspects.length;
+            const qualificados = todosProspects.filter(p => p.pontuacao >= 50).length;
+            const medio = todosProspects.filter(p => p.pontuacao >= 30 && p.pontuacao < 50).length;
+            const naoQualificados = todosProspects.filter(p => p.pontuacao < 30).length;
+            
+            statTotal.textContent = total;
+            statQualificados.textContent = qualificados;
+            statMedio.textContent = medio;
+            statNaoQualificados.textContent = naoQualificados;
+        }
+
+        function filtrarProspects() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filterStatus = document.getElementById('filterStatus').value;
+            const filterSegmento = document.getElementById('filterSegmento').value;
+            const sortBy = document.getElementById('sortBy').value;
+            
+            let prospectsFiltered = [...todosProspects];
+            
+            // Filtrar por busca
+            if (searchTerm) {
+                prospectsFiltered = prospectsFiltered.filter(p => 
+                    p.nomeEmpresa.toLowerCase().includes(searchTerm) ||
+                    (p.segmento && p.segmento.toLowerCase().includes(searchTerm)) ||
+                    (p.endereco && p.endereco.toLowerCase().includes(searchTerm)) ||
+                    (p.decisor && p.decisor.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            // Filtrar por status
+            if (filterStatus) {
+                prospectsFiltered = prospectsFiltered.filter(p => {
+                    if (filterStatus === 'qualificado') return p.pontuacao >= 50;
+                    if (filterStatus === 'medio') return p.pontuacao >= 30 && p.pontuacao < 50;
+                    if (filterStatus === 'nao-qualificado') return p.pontuacao < 30;
+                    return true;
+                });
+            }
+            
+            // Filtrar por segmento
+            if (filterSegmento) {
+                prospectsFiltered = prospectsFiltered.filter(p => p.segmento === filterSegmento);
+            }
+            
+            // Ordenar
+            prospectsFiltered.sort((a, b) => {
+                switch(sortBy) {
+                    case 'data-desc':
+                        return new Date(b.dataCriacao) - new Date(a.dataCriacao);
+                    case 'data-asc':
+                        return new Date(a.dataCriacao) - new Date(b.dataCriacao);
+                    case 'pontuacao-desc':
+                        return b.pontuacao - a.pontuacao;
+                    case 'pontuacao-asc':
+                        return a.pontuacao - b.pontuacao;
+                    case 'nome-asc':
+                        return a.nomeEmpresa.localeCompare(b.nomeEmpresa);
+                    default:
+                        return 0;
+                }
+            });
+            
+            renderizarProspects(prospectsFiltered);
+        }
+
+        function renderizarProspects(prospects) {
+            const prospectsList = document.getElementById('prospectsList');
+            
+            if (prospects.length === 0) {
+                prospectsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <p>Nenhum prospect encontrado com os filtros selecionados.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            prospectsList.innerHTML = prospects.map(prospect => {
+                let statusColor = prospect.pontuacao >= 50 ? 'var(--success)' : 
+                                 prospect.pontuacao >= 30 ? 'var(--warning)' : 'var(--danger)';
+                
+                let statusText = prospect.pontuacao >= 50 ? '✅ Enviar Kit' : 
+                                prospect.pontuacao >= 30 ? '⚠️ Abordagem Simples' : '❌ Não Qualificado';
+                
+                let tagClass = prospect.pontuacao >= 50 ? 'tag-qualificado' : 
+                              prospect.pontuacao >= 30 ? 'tag-medio' : 'tag-nao-qualificado';
+                
+                const dataCriacao = new Date(prospect.dataCriacao).toLocaleDateString('pt-BR');
+                
+                return `
+                    <div class="prospect-item" style="border-left-color: ${statusColor}">
+                        <div class="prospect-info">
+                            <h4>${prospect.nomeEmpresa} <span class="tag ${tagClass}">${prospect.segmento || 'Sem segmento'}</span></h4>
+                            <div class="prospect-details">
+                                <span>📍 ${prospect.endereco || 'Endereço não informado'}</span>
+                                <span>📞 ${prospect.contato || 'Contato não informado'}</span>
+                                <span>👤 ${prospect.decisor || 'Decisor não informado'}</span>
+                                <span>📅 ${dataCriacao}</span>
+                            </div>
+                            ${prospect.observacoes ? `<p style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">💡 ${prospect.observacoes}</p>` : ''}
+                        </div>
+                        <div class="prospect-score">
+                            <div class="prospect-score-number" style="color: ${statusColor}">${prospect.pontuacao}</div>
+                            <div class="prospect-score-label">${statusText}</div>
+                            <div class="prospect-actions">
+                                <button class="btn-primary btn-small" onclick="verDetalhes(${prospect.id})">Ver Detalhes</button>
+                                <button class="btn-secondary btn-small" onclick="editarProspect(${prospect.id})">Editar</button>
+                                <button class="btn-secondary btn-small" onclick="excluirProspect(${prospect.id})">Excluir</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function editarProspect(id) {
+            const prospect = todosProspects.find(p => p.id === id);
+            if (!prospect) return;
+            
+            document.getElementById('editingId').value = id;
+            document.getElementById('nomeEmpresa').value = prospect.nomeEmpresa;
+            document.getElementById('segmento').value = prospect.segmento || '';
+            document.getElementById('endereco').value = prospect.endereco || '';
+            document.getElementById('contato').value = prospect.contato || '';
+            document.getElementById('decisor').value = prospect.decisor || '';
+            document.getElementById('observacoes').value = prospect.observacoes || '';
+            document.getElementById('btnSalvarText').textContent = 'Atualizar Prospect';
+            
+            // Marcar checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = prospect.criteriosIds && prospect.criteriosIds.includes(checkbox.dataset.criterio);
+            });
+            
+            calcularPontuacao();
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function verDetalhes(id) {
+            const prospect = todosProspects.find(p => p.id === id);
+            if (!prospect) return;
+            
+            let statusColor = prospect.pontuacao >= 50 ? 'var(--success)' : 
+                             prospect.pontuacao >= 30 ? 'var(--warning)' : 'var(--danger)';
+            
+            let statusText = prospect.pontuacao >= 50 ? '✅ Qualificado - Enviar Kit' : 
+                            prospect.pontuacao >= 30 ? '⚠️ Médio - Abordagem Simples' : '❌ Não Qualificado';
+            
+            const dataCriacao = new Date(prospect.dataCriacao).toLocaleDateString('pt-BR', { 
+                day: '2-digit', 
+                month: 'long', 
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">${prospect.nomeEmpresa}</h3>
+                    <p style="color: var(--text-muted);">Cadastrado em ${dataCriacao}</p>
+                </div>
+                
+                <div style="background: var(--bg-dark); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: center;">
+                    <div style="font-size: 3rem; font-weight: 700; color: ${statusColor}; font-family: 'Space Mono', monospace;">${prospect.pontuacao}</div>
+                    <div style="color: var(--text-muted); text-transform: uppercase; font-size: 0.9rem; margin-top: 0.5rem;">Pontuação Total</div>
+                    <div style="margin-top: 1rem; padding: 0.5rem 1rem; background: ${statusColor}; color: white; border-radius: 20px; display: inline-block; font-weight: 600;">${statusText}</div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <strong style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase;">Segmento</strong>
+                        <div style="margin-top: 0.25rem;">${prospect.segmento || 'Não informado'}</div>
+                    </div>
+                    <div>
+                        <strong style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase;">Decisor</strong>
+                        <div style="margin-top: 0.25rem;">${prospect.decisor || 'Não informado'}</div>
+                    </div>
+                    <div>
+                        <strong style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase;">Contato</strong>
+                        <div style="margin-top: 0.25rem;">${prospect.contato || 'Não informado'}</div>
+                    </div>
+                    <div>
+                        <strong style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase;">Endereço</strong>
+                        <div style="margin-top: 0.25rem;">${prospect.endereco || 'Não informado'}</div>
+                    </div>
+                </div>
+                
+                ${prospect.observacoes ? `
+                    <div style="background: var(--bg-dark); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                        <strong style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase;">Observações</strong>
+                        <div style="margin-top: 0.5rem;">${prospect.observacoes}</div>
+                    </div>
+                ` : ''}
+                
+                <div style="background: var(--bg-dark); padding: 1.5rem; border-radius: 8px;">
+                    <strong style="color: var(--primary); margin-bottom: 1rem; display: block;">Critérios Selecionados (${prospect.criterios.length})</strong>
+                    <ul style="list-style: none; padding: 0;">
+                        ${prospect.criterios.map(c => `
+                            <li style="padding: 0.5rem 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                                <span>✓ ${c.label}</span>
+                                <span style="color: var(--primary); font-weight: 700; font-family: 'Space Mono', monospace;">+${c.points}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function fecharModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function excluirProspect(id) {
+            if (!confirm('Tem certeza que deseja excluir este prospect?')) {
+                return;
+            }
+            
+            let prospects = JSON.parse(localStorage.getItem('prospects') || '[]');
+            prospects = prospects.filter(p => p.id !== id);
+            localStorage.setItem('prospects', JSON.stringify(prospects));
+            carregarProspects();
+        }
+
+        function limparTodosProspects() {
+            if (!confirm('⚠️ ATENÇÃO: Isso vai excluir TODOS os prospects salvos. Tem certeza?')) {
+                return;
+            }
+            
+            if (!confirm('Última confirmação: Todos os dados serão perdidos permanentemente. Continuar?')) {
+                return;
+            }
+            
+            localStorage.removeItem('prospects');
+            carregarProspects();
+            alert('✅ Todos os prospects foram excluídos.');
+        }
+
+        function exportarCSV() {
+            if (todosProspects.length === 0) {
+                alert('Não há prospects para exportar!');
+                return;
+            }
+            
+            let csv = 'Nome da Empresa;Segmento;Endereço;Contato;Decisor;Pontuação;Status;Data de Cadastro;Observações\n';
+            
+            todosProspects.forEach(p => {
+                const status = p.pontuacao >= 50 ? 'Qualificado' : 
+                              p.pontuacao >= 30 ? 'Médio' : 'Não Qualificado';
+                const dataCriacao = new Date(p.dataCriacao).toLocaleDateString('pt-BR');
+                
+                csv += `"${p.nomeEmpresa}";"${p.segmento || ''}";"${p.endereco || ''}";"${p.contato || ''}";"${p.decisor || ''}";${p.pontuacao};"${status}";"${dataCriacao}";"${(p.observacoes || '').replace(/"/g, '""')}"\n`;
+            });
+            
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            const dataAtual = new Date().toISOString().split('T')[0];
+            link.setAttribute('href', url);
+            link.setAttribute('download', `prospects_${dataAtual}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('✅ Arquivo CSV exportado com sucesso!');
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('detailModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                fecharModal();
+            }
+        });
+
+        // Carregar prospects ao iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            carregarProspects();
+            calcularPontuacao();
+        });
+    </script>
+</body>
+</html>
